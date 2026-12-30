@@ -6,7 +6,6 @@ mod renderer;
 use glam::{Mat4, Vec3};
 use model::{Animator, GlbModel};
 use renderer::Renderer;
-use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Instant;
 use tray_icon::menu::{Menu, MenuEvent, MenuId, MenuItem, PredefinedMenuItem};
@@ -55,22 +54,6 @@ fn get_cursor_pos() -> (i32, i32) {
         GetCursorPos(&mut pt);
     }
     (pt.x, pt.y)
-}
-
-fn find_glb_path() -> PathBuf {
-    let local = PathBuf::from("Shiroko.glb");
-    if local.exists() {
-        return local;
-    }
-    if let Ok(exe) = std::env::current_exe() {
-        if let Some(dir) = exe.parent() {
-            let candidate = dir.join("Shiroko.glb");
-            if candidate.exists() {
-                return candidate;
-            }
-        }
-    }
-    local
 }
 
 fn create_tray_icon() -> Icon {
@@ -574,11 +557,10 @@ fn main() {
         let _ = std::fs::write("shiroko_error.log", format!("{info}"));
     }));
 
-    let glb_path = find_glb_path();
-    let model = match GlbModel::load(&glb_path) {
+    let model = match GlbModel::from_bytes(include_bytes!("../Shiroko.glb")) {
         Ok(m) => m,
         Err(e) => {
-            let _ = std::fs::write("shiroko_error.log", format!("Failed to load Shiroko.glb: {e}"));
+            let _ = std::fs::write("shiroko_error.log", format!("Failed to load embedded Shiroko.glb: {e}"));
             return;
         }
     };

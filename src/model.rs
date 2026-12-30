@@ -1,7 +1,6 @@
 use bytemuck::{Pod, Zeroable};
 use glam::{Mat4, Quat, Vec3};
 use std::collections::HashMap;
-use std::path::Path;
 
 #[repr(C)]
 #[derive(Copy, Clone, Debug, Pod, Zeroable)]
@@ -88,8 +87,8 @@ pub struct GlbModel {
 }
 
 impl GlbModel {
-    pub fn load<P: AsRef<Path>>(path: P) -> Result<Self, Box<dyn std::error::Error>> {
-        let (document, buffers, images) = gltf::import(path)?;
+    pub fn from_bytes(bytes: &[u8]) -> Result<Self, Box<dyn std::error::Error>> {
+        let (document, buffers, images) = gltf::import_slice(bytes)?;
 
         // 1. Decode textures directly without slow CPU resizing for instant startup
         let mut textures = Vec::with_capacity(images.len());
